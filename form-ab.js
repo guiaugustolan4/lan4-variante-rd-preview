@@ -28,7 +28,7 @@
        <fieldset class="lf-step" data-fv="D" data-step-name="contato" ...>   (única, tudo dentro)
      Fieldsets sem data-fv ficam intactos.
 
-   2026-12-01 (rodada 3): D desligada. F = B com opções novas de faturamento/cargo
+   2026-12-01 (rev. 2): B | D | F, 33/33/33 (D voltou, pedido do Gui). Histórico: rodada 3 tinha D desligada. F = B com opções novas de faturamento/cargo
    ("Outro" abre pop-up). Split B|F 50/50.
 
    Override QA:  ?fv=B  |  ?fv=F  (não grava cookie)
@@ -295,18 +295,24 @@
        para não mandar nome pela metade. Sair/recarregar a página manda na hora. */
     var PARCIAL_ESPERA_MULTI_MS = 5000;
     function agendaMulti(form) {
-      if (form.lan4ContatoParcialEnviado || form.lan4Concluido) return;
+      if (form.lan4ContatoParcialEnviado || form.lan4Concluido || form.lan4SubmitEmCurso) return;
       cancelaPendente(form);
       form.lan4ParcialTimer = setTimeout(function () {
         form.lan4ParcialTimer = null;
-        tryFire(form);
+        if (!form.lan4SubmitEmCurso) tryFire(form);
       }, PARCIAL_ESPERA_MULTI_MS);
     }
     function bindMulti(form) {
       ['input', 'change'].forEach(function (evt) {
         form.addEventListener(evt, function () { agendaMulti(form); }, true);
       });
-      var saindo = function () { cancelaPendente(form); tryFire(form, true); };
+      /* envio final em andamento: o parcial não sai junto nem depois do completo */
+      form.addEventListener('submit', function () {
+        cancelaPendente(form);
+        form.lan4SubmitEmCurso = true;
+        setTimeout(function () { if (!form.lan4Concluido) form.lan4SubmitEmCurso = false; }, 15000);
+      }, true);
+      var saindo = function () { cancelaPendente(form); if (!form.lan4SubmitEmCurso) tryFire(form, true); };
       window.addEventListener('pagehide', saindo);
       document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'hidden') saindo(); });
     }
