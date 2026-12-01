@@ -28,10 +28,10 @@
        <fieldset class="lf-step" data-fv="D" data-step-name="contato" ...>   (única, tudo dentro)
      Fieldsets sem data-fv ficam intactos.
 
-   2026-11-25: variante E = mesmas 3 etapas da B, faturamento ANUAL
-   (fieldsets data-fv="E" + barra data-fv-progress="E"). Split B|D|E 33/33/33.
+   2026-12-01 (rodada 3): D desligada. F = B com opções novas de faturamento/cargo
+   ("Outro" abre pop-up); G = F com a etapa de contato primeiro.
 
-   Override QA:  ?fv=B  |  ?fv=D  |  ?fv=E  (não grava cookie)
+   Override QA:  ?fv=B  |  ?fv=F  |  ?fv=G  (não grava cookie)
    Preview (seletor visível):  window.LAN4_AB_PREVIEW = true
    ───────────────────────────────────────────────────────────────────── */
 (function () {
@@ -40,8 +40,8 @@
   var COOKIE = 'lan4_fv';
   var VISITOR = 'lan4_vid';
   var DAYS90 = 60 * 60 * 24 * 90;
-  var VARIANTS = ['B', 'D', 'E']; // C desativada em 11/11/2026. E (= B com faturamento ANUAL) entrou em 25/11/2026.
-  // Cookie B/D existente continua no mesmo braço; cookie 'C' antigo e visitante novo são sorteados entre B/D/E.
+  var VARIANTS = ['B', 'F', 'G']; // 2026-12-01: D desligada. B = como estava; F = B com opções novas (Outro -> pop-up);
+  // G = F com contato primeiro. Cookie B continua na B; cookie C/D antigo e visitante novo são sorteados B/F/G.
 
   window.dataLayer = window.dataLayer || [];
 
@@ -73,7 +73,7 @@
     return 'v-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 10);
   }
 
-  /* FNV-1a 32-bit -> inteiro estável. 3 faixas iguais de ~33: <33 B, <66 C, resto D.
+  /* FNV-1a 32-bit -> inteiro estável. 3 faixas iguais (pct % 3): B | F | G.
      Determinístico: o MESMO visitorId sempre cai no MESMO braço. */
   function hashPercent(str) {
     var h = 0x811c9dc5;
@@ -84,9 +84,9 @@
     return h % 99; // 0..98 -> 3 faixas exatas de 33
   }
   function bucket(pct) {
-    /* 33/33/33 B|D|E desde 25/11/2026 (pct vai de 0 a 98: 3 faixas exatas). Antes: 50/50 B|D. */
+    /* 33/33/33 B|F|G desde 01/12/2026 (pct 0..98: 3 faixas exatas). Antes: 50/50 B|D. */
     var r = pct % 3;
-    return r === 0 ? 'B' : (r === 1 ? 'D' : 'E');
+    return r === 0 ? 'B' : (r === 1 ? 'F' : 'G');
   }
 
   function resolveVariant() {
@@ -405,9 +405,9 @@
         '">' + label + '</a>';
     }
     bar.innerHTML = '<span style="opacity:.7">Variante:</span>' +
-      pill('B', 'B · qualif→contato→serviço') +
-      pill('D', 'D · 1 etapa') +
-      pill('E', 'E · anual (3 etapas)');
+      pill('B', 'B · como está no ar') +
+      pill('F', 'F · B novo') +
+      pill('G', 'G · B novo, contato 1º');
     document.body.appendChild(bar);
   }
 })();

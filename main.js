@@ -1340,15 +1340,25 @@ var LAN4_RD_CF_NOVOS = ['cf_rastreamento_ids', 'cf_rastreamento_origem', 'cf_for
 
 /* NOVO 2026-10-28: qual formulário/variante gerou a conversão — vai em TODO
    envio ao RD (parcial e completo), para o funil diário ler direto do RD.
-   lan4-B|C|D|E = form principal (sorteio do form-ab.js; E = anual desde 25/11/2026);
+   lan4-B|F|G = form principal (sorteio do form-ab.js; F/G desde 01/12/2026; C/D desligadas);
+   lan4-whatsapp = modal de hoje; lan4-whatsapp-novo = modal com opções novas (visitante F/G);
    lan4-whatsapp / lan4-isca = modal de WhatsApp e material isca (não são
    o form A/B); lan4-desconhecida = form sem form-ab.js carregado. */
+/* 2026-12-01: F e G usam as opções novas (Outro -> pop-up) também no modal de
+   WhatsApp. Lê a variante do form-ab.js ou, em páginas sem o form A/B (ex.:
+   /links, blog), o cookie lan4_fv gravado na visita anterior. */
+function lan4VarianteFormAtual() {
+  var v = window.LAN4_FORM_VARIANT;
+  if (!v) { try { var m = document.cookie.match(/(?:^|; )lan4_fv=([^;]*)/); v = m ? decodeURIComponent(m[1]) : ''; } catch (e) { v = ''; } }
+  return v;
+}
+function lan4ModalNovo() { var v = lan4VarianteFormAtual(); return v === 'F' || v === 'G'; }
 function lan4FormVariantRd(identificador) {
   var id = String(identificador || '');
-  if (id.indexOf('lan4-whatsapp-click') === 0) return 'lan4-whatsapp';
+  if (id.indexOf('lan4-whatsapp-click') === 0) return lan4ModalNovo() ? 'lan4-whatsapp-novo' : 'lan4-whatsapp';
   if (id.indexOf('lan4-material-isca') === 0) return 'lan4-isca';
   var v = window.LAN4_FORM_VARIANT;
-  return (v === 'B' || v === 'C' || v === 'D' || v === 'E') ? 'lan4-' + v : 'lan4-desconhecida';
+  return (v === 'B' || v === 'C' || v === 'D' || v === 'F' || v === 'G') ? 'lan4-' + v : 'lan4-desconhecida';
 }
 function lan4AplicaRastreamento(payload) {
   var p = Object.assign({}, payload);
@@ -1407,7 +1417,8 @@ function lan4EnviaRd(payload, opts) {
     }
     return tentativa.then(function (r2) {
       /* só 400 (opção inválida); 429/401 etc. não justificam outro POST */
-      if (r2.status !== 400 || !(limpo.cf_faturamento_medio_mensal || limpo.cf_cargo)) return r2;
+      /* só F/G (e modal novo): a B segue exatamente como estava no ar */
+      if (r2.status !== 400 || !lan4ModalNovo() || !(limpo.cf_faturamento_medio_mensal || limpo.cf_cargo)) return r2;
       var semOpcoes = Object.assign({}, limpo);
       delete semOpcoes.cf_faturamento_medio_mensal;
       delete semOpcoes.cf_cargo;
@@ -2321,8 +2332,8 @@ const revealObserver = new IntersectionObserver((entries) => {
       + '  <input name="nome" autocomplete="name" placeholder="Nome" required style="width:100%;box-sizing:border-box;padding:11px 12px;margin-bottom:10px;border:1.5px solid rgba(255,255,255,.15);border-radius:8px;font-size:14px;background:rgba(255,255,255,.06);color:#fff;">'
       + '  <input name="email" type="email" autocomplete="email" placeholder="Seu melhor e-mail" required style="width:100%;box-sizing:border-box;padding:11px 12px;margin-bottom:10px;border:1.5px solid rgba(255,255,255,.15);border-radius:8px;font-size:14px;background:rgba(255,255,255,.06);color:#fff;">'
       + '  <input name="telefone" type="tel" autocomplete="tel-national" placeholder="WhatsApp com DDD (ex.: 11998765432)" required style="width:100%;box-sizing:border-box;padding:11px 12px;margin-bottom:10px;border:1.5px solid rgba(255,255,255,.15);border-radius:8px;font-size:14px;background:rgba(255,255,255,.06);color:#fff;">'
-      + '  <select name="faturamento" required class="lan4-servico-select" style="width:100%;box-sizing:border-box;padding:11px 12px;margin-bottom:10px;border:1.5px solid rgba(255,255,255,.15);border-radius:8px;font-size:14px;background-color:rgba(255,255,255,.06);color:#fff;"><option value="" disabled selected style="color:#fff;background:#0d2149;">Faturamento mensal da empresa</option><option value="100 - 300k" style="color:#fff;background:#0d2149;">R$ 100 a 300 mil</option><option value="300k - 500k" style="color:#fff;background:#0d2149;">R$ 300 a 500 mil</option><option value="500k - 1M" style="color:#fff;background:#0d2149;">R$ 500 mil a 1 milhão</option><option value="Acima de 1M" style="color:#fff;background:#0d2149;">Acima de R$ 1 milhão</option><option value="__outro" style="color:#fff;background:#0d2149;">Outro</option><option value="Não faturo" style="color:#fff;background:#0d2149;">Ainda não faturo</option></select>'
-      + '  <select name="cargo" required class="lan4-servico-select" style="width:100%;box-sizing:border-box;padding:11px 12px;margin-bottom:10px;border:1.5px solid rgba(255,255,255,.15);border-radius:8px;font-size:14px;background-color:rgba(255,255,255,.06);color:#fff;"><option value="" disabled selected style="color:#fff;background:#0d2149;">Seu cargo</option><option value="Sócio" style="color:#fff;background:#0d2149;">Sócio</option><option value="CEO / Fundador" style="color:#fff;background:#0d2149;">CEO / Fundador</option><option value="Diretor" style="color:#fff;background:#0d2149;">Diretor</option><option value="Gerente" style="color:#fff;background:#0d2149;">Gerente</option><option value="__outro" style="color:#fff;background:#0d2149;">Outro</option></select>'
+      + '  <select name="faturamento" required class="lan4-servico-select" style="width:100%;box-sizing:border-box;padding:11px 12px;margin-bottom:10px;border:1.5px solid rgba(255,255,255,.15);border-radius:8px;font-size:14px;background-color:rgba(255,255,255,.06);color:#fff;"><option value="" disabled selected style="color:#fff;background:#0d2149;">Faturamento mensal da empresa</option>' + (!lan4ModalNovo() ? '<option value="Até 100k" style="color:#fff;background:#0d2149;">Menos de R$ 100 mil/mês</option><option value="100 - 300k" style="color:#fff;background:#0d2149;">R$ 100 a 300 mil</option><option value="300k - 1M" style="color:#fff;background:#0d2149;">R$ 300 mil a 1 milhão</option><option value="Acima de 1M" style="color:#fff;background:#0d2149;">Acima de R$ 1 milhão</option><option value="Não faturo" style="color:#fff;background:#0d2149;">Ainda não faturo</option></select>' : '<option value="100 - 300k" style="color:#fff;background:#0d2149;">R$ 100 a 300 mil</option><option value="300k - 500k" style="color:#fff;background:#0d2149;">R$ 300 a 500 mil</option><option value="500k - 1M" style="color:#fff;background:#0d2149;">R$ 500 mil a 1 milhão</option><option value="Acima de 1M" style="color:#fff;background:#0d2149;">Acima de R$ 1 milhão</option><option value="__outro" style="color:#fff;background:#0d2149;">Outro</option><option value="Não faturo" style="color:#fff;background:#0d2149;">Ainda não faturo</option></select>')
+      + '  <select name="cargo" required class="lan4-servico-select" style="width:100%;box-sizing:border-box;padding:11px 12px;margin-bottom:10px;border:1.5px solid rgba(255,255,255,.15);border-radius:8px;font-size:14px;background-color:rgba(255,255,255,.06);color:#fff;"><option value="" disabled selected style="color:#fff;background:#0d2149;">Seu cargo</option><option value="Sócio" style="color:#fff;background:#0d2149;">Sócio</option><option value="CEO / Fundador" style="color:#fff;background:#0d2149;">CEO / Fundador</option><option value="Diretor" style="color:#fff;background:#0d2149;">Diretor</option><option value="Gerente" style="color:#fff;background:#0d2149;">Gerente</option>' + (!lan4ModalNovo() ? '<option value="Outro" style="color:#fff;background:#0d2149;">Outro</option></select>' : '<option value="__outro" style="color:#fff;background:#0d2149;">Outro</option></select>')
       + '  <select name="servico_interesse" required class="lan4-servico-select" style="width:100%;box-sizing:border-box;padding:11px 12px;margin-bottom:6px;border:1.5px solid rgba(255,255,255,.15);border-radius:8px;font-size:14px;background-color:rgba(255,255,255,.06);color:#fff;">'
       + '    <option value="" disabled selected style="color:#fff;background:#0d2149;">Qual serviço te interessa?</option>'
       + '    ' + LAN4_SERVICO_OPTIONS_HTML
@@ -2338,13 +2349,15 @@ const revealObserver = new IntersectionObserver((entries) => {
     var form = box.querySelector('#lan4-whatsapp-form');
     var erroEl = box.querySelector('#lan4-whatsapp-erro');
 
-    /* 2026-11-25: "Outro" em faturamento e cargo abre o MESMO pop-up do
-       formulário (lan4AbrePopupOutro), por cima deste modal. A opção escolhida
-       entra no select como opção extra (selecionada): o valor enviado é sempre
-       a opção, nunca "__outro". Cancelar volta ao que estava. */
+    /* 2026-12-01: o modal segue a variante do visitante. B (e páginas sem
+       form A/B) = modal de hoje. F/G = opções novas: "Outro" em faturamento e
+       cargo abre o MESMO pop-up do formulário, por cima do modal. A opção
+       escolhida entra no select como opção extra (selecionada): o valor
+       enviado é sempre a opção, nunca "__outro". Cancelar volta ao que estava. */
     function ligaOutro(nome, tipo) {
       var sel = form.querySelector('[name="' + nome + '"]');
-      var outroOpt = sel.querySelector('option[value="__outro"]');
+      var outroOpt = sel && sel.querySelector('option[value="__outro"]');
+      if (!outroOpt) return;
       var anterior = sel.value;
       var extra = null;
       sel.addEventListener('change', function () {
