@@ -1394,7 +1394,10 @@ function lan4EnviaRd(payload, opts) {
     return fetch(LAN4_RD_PROXY_URL, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(lan4RdV2Envelope(pl))
+      body: JSON.stringify(lan4RdV2Envelope(pl)),
+      /* 2026-12-01: parcial na saída da página (recarregar/fechar) — sem
+         keepalive o navegador corta o envio e o lead se perde. */
+      keepalive: !!opts.keepalive
     });
   }
   /* Rede de segurança (NOVO 2026-10): se o RD responder 4xx e o payload
@@ -2393,7 +2396,7 @@ const revealObserver = new IntersectionObserver((entries) => {
        manda ao RD com identificador 'lan4-whatsapp-click-parcial' (mesmo padrão
        '-parcial' do formulário principal). Só 1x por modal e nunca depois do
        envio completo. E-mail/faturamento/cargo/serviço vão junto se preenchidos. */
-    function enviaParcialWhatsapp() {
+    function enviaParcialWhatsapp(saida) {
       if (enviado || parcialEnviado) return;
       var nome = lan4CampoValor(form, 'nome');
       var telefone = lan4CampoValor(form, 'telefone');
@@ -2414,7 +2417,7 @@ const revealObserver = new IntersectionObserver((entries) => {
       if (faturamento) payload.cf_faturamento_medio_mensal = faturamento;
       if (cargo) payload.cf_cargo = cargo;
       if (servico) payload.cf_servico_de_interesse = servico;
-      lan4EnviaRd(payload, { semRateLimit: true })
+      lan4EnviaRd(payload, { semRateLimit: true, keepalive: !!saida })
         .then(function (r) {
           if (r.ok && !r.lan4Blocked) {
             window.dataLayer.push({ event: 'whatsapp_lead_partial', cta_location: ctaLocation, event_id: eventId });
@@ -2422,7 +2425,18 @@ const revealObserver = new IntersectionObserver((entries) => {
         })
         .catch(function (err) { console.error('[RD Station][whatsapp-parcial] erro:', err); });
     }
-    function saiuDaPagina() { if (overlay.parentNode) enviaParcialWhatsapp(); }
+    function saiuDaPagina() { if (overlay.parentNode) { clearTimeout(timerParcial); enviaParcialWhatsapp(true); } }
+    /* 2026-12-01: parcial também SEM fechar o modal — preencheu nome + WhatsApp
+       válido e parou de digitar por 8 s → manda. Qualquer digitação reinicia a
+       espera. Continua 1 parcial por modal (nunca depois do envio completo). */
+    var timerParcial = null;
+    ['input', 'change'].forEach(function (evt) {
+      form.addEventListener(evt, function () {
+        clearTimeout(timerParcial);
+        if (enviado || parcialEnviado) return;
+        timerParcial = setTimeout(function () { if (overlay.parentNode) enviaParcialWhatsapp(); }, 8000);
+      }, true);
+    });
     window.addEventListener('pagehide', saiuDaPagina);
     document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'hidden') saiuDaPagina(); });
 
@@ -2460,6 +2474,7 @@ const revealObserver = new IntersectionObserver((entries) => {
       var btn = box.querySelector('#lan4-whatsapp-enviar');
       btn.disabled = true;
       btn.textContent = 'Enviando…';
+      clearTimeout(timerParcial);
       parcialEnviado = true; /* envio completo em andamento: o parcial não dispara (ex.: aba do WhatsApp esconde a página) */
 
       var lead = { nome: nome, email: email, telefone: telefone, faturamento: faturamento, cargo: cargo, servico: servico };

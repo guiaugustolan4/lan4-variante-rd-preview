@@ -40,8 +40,8 @@
   var COOKIE = 'lan4_fv';
   var VISITOR = 'lan4_vid';
   var DAYS90 = 60 * 60 * 24 * 90;
-  var VARIANTS = ['B', 'F']; // 2026-12-01: D desligada. B = como estava; F = B com opções novas (Outro -> pop-up).
-  // Cookie B continua na B; cookie C/D antigo e visitante novo são sorteados B/F.
+  var VARIANTS = ['B', 'D', 'F']; // 2026-12-01 (rev. 2): B e D como estavam no ar + F (B novo), 33/33/33.
+  // Cookie B/D continua no mesmo braço; cookie C antigo e visitante novo são sorteados B/D/F.
 
   window.dataLayer = window.dataLayer || [];
 
@@ -73,7 +73,7 @@
     return 'v-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 10);
   }
 
-  /* FNV-1a 32-bit -> inteiro estável. par/ímpar (pct % 2): B | F.
+  /* FNV-1a 32-bit -> inteiro estável. 3 faixas iguais de 33 (0..98): <33 B, <66 D, resto F.
      Determinístico: o MESMO visitorId sempre cai no MESMO braço. */
   function hashPercent(str) {
     var h = 0x811c9dc5;
@@ -84,7 +84,7 @@
     return h % 99; // 0..98 -> 3 faixas exatas de 33
   }
   function bucket(pct) {
-    return (pct % 2 === 0) ? 'B' : 'F'; // 50/50 B|F desde 01/12/2026 (antes B|D)
+    return pct < 33 ? 'B' : (pct < 66 ? 'D' : 'F'); // 33/33/33 B|D|F desde 01/12/2026 (antes B|D 50/50)
   }
 
   function resolveVariant() {
@@ -162,7 +162,12 @@
      não fazemos nada para B.
      ───────────────────────────────────────────────────────────────── */
   (function partialForCD() {
-    if (VARIANT !== 'C' && VARIANT !== 'D') return;
+    /* 2026-12-01 (rev. 2): vale para TODAS as variantes (B, D, F). Antes só C/D;
+       na B/F o parcial só ia ao RD ao clicar "próximo" saindo da etapa contato.
+       Agora: preencheu nome + e-mail + celular válidos e parou → parcial vai ao
+       RD sem depender do botão (igual Nosette 27/11). Recarregar/fechar a página
+       também manda (keepalive). Continua 1 parcial por form: a flag
+       lan4ContatoParcialEnviado é a mesma que o main.js usa no "próximo". */
 
     function val(form, name) {
       var el = form.querySelector('[name="' + name + '"]');
@@ -189,8 +194,8 @@
         && !/^(\d)\1{7}$/.test(d.slice(3));
     }
 
-    function tryFire(form) {
-      if (form.lan4ContatoParcialEnviado) return;
+    function tryFire(form, saida) {
+      if (form.lan4ContatoParcialEnviado || form.lan4Concluido) return;
       var nome = val(form, 'nome');
       var email = val(form, 'email');
       var telRaw = val(form, 'telefone');
@@ -230,7 +235,7 @@
          Sem main.js carregado: não empurra nada (melhor perder um parcial do
          que contar conversão sem lead no RD). */
       if (typeof window.lan4EnviaContatoParcial === 'function') {
-        try { window.lan4EnviaContatoParcial(form, rdId, { semRateLimit: true }); } catch (e) {}
+        try { window.lan4EnviaContatoParcial(form, rdId, { semRateLimit: true, keepalive: !!saida }); } catch (e) {}
       }
     }
 
@@ -279,8 +284,29 @@
         }, true);
       });
       var saindo = function () {
-        if (form.lan4ParcialTimer && !form.lan4Concluido && !form.lan4SubmitEmCurso) { cancelaPendente(form); tryFire(form); }
+        if (!form.lan4Concluido && !form.lan4SubmitEmCurso) { cancelaPendente(form); tryFire(form, true); }
       };
+      window.addEventListener('pagehide', saindo);
+      document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'hidden') saindo(); });
+    }
+
+    /* Multi-etapa (B/F): espera a pessoa PARAR de digitar (PARCIAL_ESPERA_MULTI_MS
+       sem mexer no form) e manda. Qualquer digitação no form reinicia a espera,
+       para não mandar nome pela metade. Sair/recarregar a página manda na hora. */
+    var PARCIAL_ESPERA_MULTI_MS = 5000;
+    function agendaMulti(form) {
+      if (form.lan4ContatoParcialEnviado || form.lan4Concluido) return;
+      cancelaPendente(form);
+      form.lan4ParcialTimer = setTimeout(function () {
+        form.lan4ParcialTimer = null;
+        tryFire(form);
+      }, PARCIAL_ESPERA_MULTI_MS);
+    }
+    function bindMulti(form) {
+      ['input', 'change'].forEach(function (evt) {
+        form.addEventListener(evt, function () { agendaMulti(form); }, true);
+      });
+      var saindo = function () { cancelaPendente(form); tryFire(form, true); };
       window.addEventListener('pagehide', saindo);
       document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'hidden') saindo(); });
     }
@@ -296,12 +322,13 @@
         if (forms[i].querySelector('[data-step-name="contato"][data-no-partial]')) continue;
         (function (form) {
           var unica = etapaUnica(form);
-          if (unica) bindEtapaUnica(form);
-          ['blur', 'change'].forEach(function (evt) {
+          if (!unica) { bindMulti(form); return; }
+          bindEtapaUnica(form);
+          ['blur', 'change', 'input'].forEach(function (evt) {
             form.addEventListener(evt, function (e) {
               var t = e.target;
               if (t && (t.name === 'nome' || t.name === 'email' || t.name === 'telefone')) {
-                if (unica) agenda(form); else tryFire(form);
+                agenda(form);
               }
             }, true);
           });
@@ -404,6 +431,7 @@
     }
     bar.innerHTML = '<span style="opacity:.7">Variante:</span>' +
       pill('B', 'B · como está no ar') +
+      pill('D', 'D · como está no ar') +
       pill('F', 'F · B novo');
     document.body.appendChild(bar);
   }
