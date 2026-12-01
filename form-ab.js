@@ -29,9 +29,9 @@
      Fieldsets sem data-fv ficam intactos.
 
    2026-12-01 (rodada 3): D desligada. F = B com opções novas de faturamento/cargo
-   ("Outro" abre pop-up); G = F com a etapa de contato primeiro.
+   ("Outro" abre pop-up). Split B|F 50/50.
 
-   Override QA:  ?fv=B  |  ?fv=F  |  ?fv=G  (não grava cookie)
+   Override QA:  ?fv=B  |  ?fv=F  (não grava cookie)
    Preview (seletor visível):  window.LAN4_AB_PREVIEW = true
    ───────────────────────────────────────────────────────────────────── */
 (function () {
@@ -40,8 +40,8 @@
   var COOKIE = 'lan4_fv';
   var VISITOR = 'lan4_vid';
   var DAYS90 = 60 * 60 * 24 * 90;
-  var VARIANTS = ['B', 'F', 'G']; // 2026-12-01: D desligada. B = como estava; F = B com opções novas (Outro -> pop-up);
-  // G = F com contato primeiro. Cookie B continua na B; cookie C/D antigo e visitante novo são sorteados B/F/G.
+  var VARIANTS = ['B', 'F']; // 2026-12-01: D desligada. B = como estava; F = B com opções novas (Outro -> pop-up).
+  // Cookie B continua na B; cookie C/D antigo e visitante novo são sorteados B/F.
 
   window.dataLayer = window.dataLayer || [];
 
@@ -73,7 +73,7 @@
     return 'v-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 10);
   }
 
-  /* FNV-1a 32-bit -> inteiro estável. 3 faixas iguais (pct % 3): B | F | G.
+  /* FNV-1a 32-bit -> inteiro estável. par/ímpar (pct % 2): B | F.
      Determinístico: o MESMO visitorId sempre cai no MESMO braço. */
   function hashPercent(str) {
     var h = 0x811c9dc5;
@@ -84,9 +84,7 @@
     return h % 99; // 0..98 -> 3 faixas exatas de 33
   }
   function bucket(pct) {
-    /* 33/33/33 B|F|G desde 01/12/2026 (pct 0..98: 3 faixas exatas). Antes: 50/50 B|D. */
-    var r = pct % 3;
-    return r === 0 ? 'B' : (r === 1 ? 'F' : 'G');
+    return (pct % 2 === 0) ? 'B' : 'F'; // 50/50 B|F desde 01/12/2026 (antes B|D)
   }
 
   function resolveVariant() {
@@ -406,8 +404,7 @@
     }
     bar.innerHTML = '<span style="opacity:.7">Variante:</span>' +
       pill('B', 'B · como está no ar') +
-      pill('F', 'F · B novo') +
-      pill('G', 'G · B novo, contato 1º');
+      pill('F', 'F · B novo');
     document.body.appendChild(bar);
   }
 })();

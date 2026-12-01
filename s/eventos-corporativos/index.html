@@ -760,15 +760,6 @@
                 <span class="lf-progress-seg is-active"></span><span class="lf-progress-seg"></span><span class="lf-progress-seg"></span>
               </div>
             </div>
-            <div class="lf-progress" data-fv-progress="G">
-              <div class="lf-progress-meta">
-                <span class="lf-progress-count">Etapa <b data-step-current>1</b> de 3</span>
-                <span class="lf-progress-title" data-step-title>Sobre a sua empresa</span>
-              </div>
-              <div class="lf-progress-track" aria-hidden="true">
-                <span class="lf-progress-seg is-active"></span><span class="lf-progress-seg"></span><span class="lf-progress-seg"></span>
-              </div>
-            </div>
             <div class="lf-progress" data-fv-progress="C">
               <div class="lf-progress-meta">
                 <span class="lf-progress-count">Etapa <b data-step-current>1</b> de 3</span>
@@ -1128,100 +1119,6 @@
               </div>
             </fieldset>
 
-            <!-- ═══ VARIANTE G — F com contato primeiro (contato → qualificação → serviço) · 2026-12-01 ═══ -->
-            <fieldset class="lf-step is-active" data-fv="G" data-step-name="contato"
-                      data-step-title="Como retornamos seu contato"
-                      data-req="nome:Nome,email:Email,telefone:Telefone">
-              <div class="lf-row">
-                <div class="lf-group">
-                  <label for="lfg-nome">Nome*</label>
-                  <input id="lfg-nome" name="nome" type="text" autocomplete="name" enterkeyhint="next" placeholder="Seu nome completo">
-                </div>
-                <div class="lf-group">
-                  <label for="lfg-email">Seu melhor e-mail*</label>
-                  <input id="lfg-email" name="email" type="email" inputmode="email" autocomplete="email" enterkeyhint="next" placeholder="voce@suaempresa.com.br">
-                  <span class="lf-field-hint lf-email-typo" hidden></span>
-                </div>
-              </div>
-              <div class="lf-row">
-                <div class="lf-group">
-                  <label for="lfg-tel">WhatsApp com DDD*</label>
-                  <input id="lfg-tel" name="telefone" type="tel" inputmode="numeric" autocomplete="tel-national" enterkeyhint="next" placeholder="(11) 99999-9999">
-                  <span class="lf-field-hint">Usamos seu WhatsApp só para retornar este contato.</span>
-                </div>
-              </div>
-              <div class="lf-step-msg" role="alert"></div>
-              <div class="lf-nav">
-                                <button type="button" class="lf-btn lf-next">Continuar</button>
-              </div>
-            </fieldset>
-            <fieldset class="lf-step" data-fv="G" data-step-name="qualificacao"
-                      data-step-title="Sobre a sua empresa"
-                      data-req="faturamento:Faturamento médio mensal,cargo:Cargo">
-              <p class="lf-step-hint">Duas perguntas rápidas para direcionar seu contato para a pessoa certa.</p>
-              <div class="lf-group" role="radiogroup" aria-label="Faturamento médio mensal">
-                <label class="lf-sublabel">Faturamento médio mensal*</label>
-                <div class="lf-options">
-                  <label class="lf-opt"><input type="radio" name="faturamento" value="100 - 300k"><span>R$ 100 a 300 mil</span></label>
-                  <label class="lf-opt"><input type="radio" name="faturamento" value="300k - 500k"><span>R$ 300 a 500 mil</span></label>
-                  <label class="lf-opt"><input type="radio" name="faturamento" value="500k - 1M"><span>R$ 500 mil a 1 milhão</span></label>
-                  <label class="lf-opt"><input type="radio" name="faturamento" value="Acima de 1M"><span>Acima de R$ 1 milhão</span></label>
-                  <label class="lf-opt lf-opt-outro"><input type="radio" name="faturamento" value="" data-outro="mensal"><span>Outro</span></label>
-                  <label class="lf-opt"><input type="radio" name="faturamento" value="Não faturo"><span>Ainda não faturo</span></label>
-                </div>
-              </div>
-              <div class="lf-group" role="radiogroup" aria-label="Qual o seu cargo">
-                <label class="lf-sublabel">Qual o seu cargo?*</label>
-                <div class="lf-options">
-                  <label class="lf-opt"><input type="radio" name="cargo" value="Sócio"><span>Sócio</span></label>
-                  <label class="lf-opt"><input type="radio" name="cargo" value="CEO / Fundador"><span>CEO / Fundador</span></label>
-                  <label class="lf-opt"><input type="radio" name="cargo" value="Diretor"><span>Diretor</span></label>
-                  <label class="lf-opt"><input type="radio" name="cargo" value="Gerente"><span>Gerente</span></label>
-                  <label class="lf-opt lf-opt-outro"><input type="radio" name="cargo" value="" data-outro="cargo"><span>Outro</span></label>
-                </div>
-              </div>
-              <div class="lf-step-msg" role="alert"></div>
-              <div class="lf-nav">
-                <button type="button" class="lf-back">Voltar</button>
-                <button type="button" class="lf-btn lf-next">Continuar</button>
-              </div>
-            </fieldset>
-            <fieldset class="lf-step" data-fv="G" data-step-name="tipo" data-no-autoadvance
-                      data-step-title="Sobre seu evento"
-                      data-req="tipo_evento:Tipo de evento,porte_evento:Porte do evento,empresa:Empresa,lgpd_consent:Autorização de contato (LGPD)">
-              <div class="lf-group" role="radiogroup" aria-label="Que tipo de evento você quer fazer?" data-rd-cf="cf_tipo_de_evento" data-rd-name="tipo_evento">
-                <span class="lf-label">Que tipo de evento você quer fazer?*</span>
-                <div class="lf-options">
-                  <label class="lf-opt"><input type="radio" name="tipo_evento" value="Evento para clientes ou lançamento"><span>Evento para clientes ou lançamento</span></label>
-                  <label class="lf-opt"><input type="radio" name="tipo_evento" value="Convenção ou treinamento interno"><span>Convenção ou treinamento interno</span></label>
-                  <label class="lf-opt"><input type="radio" name="tipo_evento" value="Feira ou congresso"><span>Feira ou congresso</span></label>
-                  <label class="lf-opt"><input type="radio" name="tipo_evento" value="Ainda estou definindo"><span>Ainda estou definindo</span></label>
-                </div>
-              </div>
-              <div class="lf-group" role="radiogroup" aria-label="Qual o porte esperado?" data-rd-cf="cf_porte_do_evento" data-rd-name="porte_evento">
-                <span class="lf-label">Qual o porte esperado?*</span>
-                <div class="lf-options">
-                  <label class="lf-opt"><input type="radio" name="porte_evento" value="Até 50 pessoas"><span>Até 50 pessoas</span></label>
-                  <label class="lf-opt"><input type="radio" name="porte_evento" value="De 50 a 200 pessoas"><span>De 50 a 200 pessoas</span></label>
-                  <label class="lf-opt"><input type="radio" name="porte_evento" value="De 200 a 500 pessoas"><span>De 200 a 500 pessoas</span></label>
-                  <label class="lf-opt"><input type="radio" name="porte_evento" value="Mais de 500 pessoas"><span>Mais de 500 pessoas</span></label>
-                </div>
-              </div>
-              <div class="lf-group">
-                <label for="lfg-empresa">Empresa*</label>
-                <input id="lfg-empresa" name="empresa" type="text" autocomplete="organization" placeholder="Nome da empresa">
-              </div>
-              <label class="lf-consent">
-                <input type="checkbox" name="lgpd_consent">
-                <span>Autorizo a LAN4 a entrar em contato, conforme a <a href="/politica-de-privacidade/" target="_blank" rel="noopener">política de privacidade</a>.</span>
-              </label>
-              <div class="lf-step-msg" role="alert"></div>
-              <div class="lf-nav">
-                <button type="button" class="lf-back">Voltar</button>
-                <button type="submit" class="lf-btn">Enviar e falar com a LAN4</button>
-              </div>
-            </fieldset>
-
 
             <!-- ════════════ VARIANTE B — 3 micro-etapas ════════════ -->
             
@@ -1398,7 +1295,7 @@
 
   <!-- JS -->
   <script src="../../form-ab.js?v=20261201-bfg" defer></script>
-  <script src="preview-rd-simulador.js"></script>
+  <script src="../../preview-rd-simulador.js"></script>
   <script src="../../main.js?v=20261201a" defer></script>
 
 </body>

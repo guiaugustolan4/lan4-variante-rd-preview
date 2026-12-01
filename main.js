@@ -1105,7 +1105,7 @@ var LAN4_OUTRO_OPCOES = {
   cargo: [['Coordenador / Supervisor', 'Coordenador / Supervisor'], ['Analista', 'Analista'],
           ['Vendedor / Executivo de contas', 'Vendedor / Executivo de contas'], ['SDR / BDR', 'SDR / BDR'],
           ['Consultor', 'Consultor'], ['Autônomo / Freelancer', 'Autônomo / Freelancer'],
-          ['Assistente / Auxiliar', 'Assistente / Auxiliar'], ['Outro', 'Outro cargo']]
+          ['Assistente / Auxiliar', 'Assistente / Auxiliar']] /* 01/12: sem "Outro cargo" (decisão do Giovanny) */
 };
 var LAN4_OUTRO_TEXTO = {
   mensal: 'Escolha a faixa mais próxima da sua empresa. Usamos só para direcionar seu contato para a pessoa certa.',
@@ -1340,8 +1340,8 @@ var LAN4_RD_CF_NOVOS = ['cf_rastreamento_ids', 'cf_rastreamento_origem', 'cf_for
 
 /* NOVO 2026-10-28: qual formulário/variante gerou a conversão — vai em TODO
    envio ao RD (parcial e completo), para o funil diário ler direto do RD.
-   lan4-B|F|G = form principal (sorteio do form-ab.js; F/G desde 01/12/2026; C/D desligadas);
-   lan4-whatsapp = modal de hoje; lan4-whatsapp-novo = modal com opções novas (visitante F/G);
+   lan4-B|F = form principal (sorteio do form-ab.js; F desde 01/12/2026; C/D desligadas);
+   lan4-whatsapp = modal de hoje; lan4-whatsapp-novo = modal com opções novas (visitante F);
    lan4-whatsapp / lan4-isca = modal de WhatsApp e material isca (não são
    o form A/B); lan4-desconhecida = form sem form-ab.js carregado. */
 /* 2026-12-01: F e G usam as opções novas (Outro -> pop-up) também no modal de
@@ -1352,7 +1352,7 @@ function lan4VarianteFormAtual() {
   if (!v) { try { var m = document.cookie.match(/(?:^|; )lan4_fv=([^;]*)/); v = m ? decodeURIComponent(m[1]) : ''; } catch (e) { v = ''; } }
   return v;
 }
-function lan4ModalNovo() { var v = lan4VarianteFormAtual(); return v === 'F' || v === 'G'; }
+function lan4ModalNovo() { return lan4VarianteFormAtual() === 'F'; }
 function lan4FormVariantRd(identificador) {
   var id = String(identificador || '');
   if (id.indexOf('lan4-whatsapp-click') === 0) return lan4ModalNovo() ? 'lan4-whatsapp-novo' : 'lan4-whatsapp';
