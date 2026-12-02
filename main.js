@@ -505,7 +505,7 @@ function lan4ServicoInteresse(utms) {
     recrut: 'Recrutamento e Seleção', midia: 'Mídia Paga',
     audio: 'Audiovisual e Conteúdo', eventos: 'Eventos Corporativos',
     mkt: 'Marketing Digital', nicho: 'Nichos', ia: 'Inteligência Artificial',
-    engine: 'Engine', films: 'Lan4Films',
+    engine: 'Engine (Solução 360°)', films: 'Lan4Films',
     marca: 'Marca/Institucional', 'material-isca': 'Isca/Material Rico'
   };
   var c = (utms.utm_content || '').toLowerCase();
